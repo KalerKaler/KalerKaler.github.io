@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchLastFm } from "./fetchLastFm";
 
 export default function useUserInfo(isDesktop){
     const [userInfo, setUserInfo] = useState(null);
@@ -10,8 +11,7 @@ export default function useUserInfo(isDesktop){
         async function getInfo(){
             try{
                 const api = `https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=${username}&api_key=${api_key}&format=json`;
-                const res = await fetch(api);
-                const dat = await res.json();
+                const dat = await fetchLastFm(api);
                 const playHours = (dat.user.playcount * 4) / 60;
                 setUserInfo({
                     trackCount: dat.user.track_count,

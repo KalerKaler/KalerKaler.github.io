@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchLastFm } from './fetchLastFm';
 
 export function useLastTrack(username) {
   const [lastTrack, setLastTrack] = useState(null);
@@ -9,8 +10,7 @@ export function useLastTrack(username) {
       const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${username}&api_key=${apiKey}&format=json&limit=1&extended=1`;
       const placeholderFile = '2a96cbd8b46e442fc41c2b86b821562f'
       try {
-        const response = await fetch(url);
-        const data = await response.json();
+        const data = await fetchLastFm(url);
         const raw = data.recenttracks.track;
         const track = Array.isArray(raw) ? raw[0] : raw;
         const itunesQuery = encodeURIComponent(`${track.name}  ${track.artist.name}`);
@@ -27,7 +27,7 @@ export function useLastTrack(username) {
         });
       } catch (error) {
         console.error(error);
-        setLastTrack(null);
+        setLastTrack({ error: true });
       }
     }
     musicFetch();

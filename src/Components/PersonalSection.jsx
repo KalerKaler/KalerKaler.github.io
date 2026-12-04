@@ -80,9 +80,13 @@ export default function Personal() {
                                 {lastTrack?.isNowPlaying ? 'NOW PLAYING' : 'LAST PLAYED'}
                             </b>
 
-                            <a href={lastTrack?.url} target="_blank" rel="noreferrer" className={mainStyles.hiddenLink}>
-                                <b className={styles.trackName}>{lastTrack?.name || 'Loading..'}</b>
-                            </a>
+                            {lastTrack?.error ? (
+                                <b className={styles.trackName}>Services broken because of changes in last.fm api</b>
+                            ) : (
+                                <a href={lastTrack?.url} target="_blank" rel="noreferrer" className={mainStyles.hiddenLink}>
+                                    <b className={styles.trackName}>{lastTrack?.name || 'Loading..'}</b>
+                                </a>
+                            )}
 
                             <div className={styles.byRow}>
                                 <img className={`${styles.gif} lazyload`} data-src="/cuteNuroSing.gif" alt="" />

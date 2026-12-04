@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchLastFm } from "./fetchLastFm";
 
 export default function useTopArtists(){
     const apiKey = import.meta.env.VITE_LASTFM_API_KEY;
@@ -10,8 +11,7 @@ export default function useTopArtists(){
     useEffect(() => {
         async function artists(){
             try{
-                const response = await fetch(lastfmUrl);
-                const data = await response.json();
+                const data = await fetchLastFm(lastfmUrl);
                 const artists = await Promise.all(
                     data.topartists.artist.map(async (artist) => ({
                     rank: artist['@attr']?.rank,

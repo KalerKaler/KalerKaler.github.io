@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchLastFm } from "./fetchLastFm";
 
 export default function useTopSong(){
     const api_key = import.meta.env.VITE_LASTFM_API_KEY;
@@ -10,8 +11,7 @@ export default function useTopSong(){
     useEffect(() => {
         async function getTopTrack(){
             try{
-                const res = await fetch(api);
-                const dat = await res.json();
+                const dat = await fetchLastFm(api);
                 const itunesQuery = encodeURIComponent(`${dat.toptracks.track['0'].name}  ${dat.toptracks.track['0'].artist.name}`);
                 const image = await fetch(`/api/getAlbumArt?query=${itunesQuery}`);
                 const itunesImage = await image.json();
