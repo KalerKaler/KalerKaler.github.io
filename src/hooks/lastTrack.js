@@ -1,29 +1,28 @@
 import { useState, useEffect } from 'react';
-import { fetchLastFm } from './fetchLastFm';
 
 export function useLastTrack(username) {
   const [lastTrack, setLastTrack] = useState(null);
 
   useEffect(() => {
     async function musicFetch() {
-      const apiKey = import.meta.env.VITE_LASTFM_API_KEY;
-      const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${username}&api_key=${apiKey}&format=json&limit=1&extended=1`;
-      const placeholderFile = '2a96cbd8b46e442fc41c2b86b821562f'
+      const baseUrl = `https://api.listenbrainz.org/1/user/${encodeURIComponent(username)}`;
       try {
-        const data = await fetchLastFm(url);
-        const raw = data.recenttracks.track;
-        const track = Array.isArray(raw) ? raw[0] : raw;
-        const itunesQuery = encodeURIComponent(`${track.name}  ${track.artist.name}`);
+        const [now, last] = await Promise.all([
+          fetch(`${baseUrl}/playing-now`),
+          fetch(`${baseUrl}/listens?count=1`)
+        ])
+  
+        const track = (await now.json()).payload.listens?.[0]?.track_metadata || (await last.json()).payload.listens[0].track_metadata;
+        const isNowPlaying = !!now;
+        const itunesQuery = encodeURIComponent(`${track.track_name}  ${track.artist_name}`);
         const image = await fetch(`/api/getAlbumArt?query=${itunesQuery}`);
-        const lastFmImage = track.image?.find(img => img.size === 'extralarge')?.['#text'];
         const itunesImage = await image.json();
         setLastTrack({
-            artist: track.artist.name,
-            name: track.name,
-            url: track.url,
-            isNowPlaying: track['@attr']?.nowplaying == 'true',
-            albumArt: itunesImage?.image || (!lastFmImage.includes(placeholderFile) && lastFmImage) || "fallbackAlbumCover.png",
-            loved: track.loved == 1,
+            artist: track.artist_name,
+            name: track.track_name,
+            url: `https://www.last.fm/music/${encodeURIComponent(track.artist_name)}/_/${encodeURIComponent(track.track_name)}`,
+            isNowPlaying: isNowPlaying,
+            albumArt: itunesImage?.image || "fallbackAlbumCover.png",
         });
       } catch (error) {
         console.error(error);

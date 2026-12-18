@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { fetchLastFm } from "./fetchLastFm";
 
 export default function useTrackInfo(track){
 
@@ -9,9 +8,7 @@ export default function useTrackInfo(track){
         if (!track || track.error) return;
         async function fetcher(){
             try {
-                const url = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${api_key}&artist=${track.artist}&track=${track.name}&format=json&user=cwxesx`;
-                const dat = await fetchLastFm(url);
-                setPlayCount(dat.track.userplaycount);
+                setPlayCount(6);
             }catch (error){
                 console.log(error);
             }

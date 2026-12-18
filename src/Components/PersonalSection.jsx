@@ -40,7 +40,7 @@ export default function Personal() {
                         </a>
 
                         <div className={styles.artistRow}>
-                            <a href={artist?.link} className={mainStyles.hiddenLink} target="_blank" rel="noreferrer">
+                            <a href={artist(1)?.link} className={mainStyles.hiddenLink} target="_blank" rel="noreferrer">
                                 <img src={artistImg(1)} alt="" loading='lazy'/>
                             </a>
                             <a href={artist(2)?.link} target="_blank" className={mainStyles.hiddenLink} rel="noreferrer">
@@ -79,15 +79,9 @@ export default function Personal() {
                             <b className={styles.nowLabel}>
                                 {lastTrack?.isNowPlaying ? 'NOW PLAYING' : 'LAST PLAYED'}
                             </b>
-
-                            {lastTrack?.error ? (
-                                <b className={styles.trackName}>Services broken because of changes in last.fm api</b>
-                            ) : (
-                                <a href={lastTrack?.url} target="_blank" rel="noreferrer" className={mainStyles.hiddenLink}>
-                                    <b className={styles.trackName}>{lastTrack?.name || 'Loading..'}</b>
-                                </a>
-                            )}
-
+                            <a href={lastTrack?.url} target="_blank" rel="noreferrer" className={mainStyles.hiddenLink}>
+                                <b className={styles.trackName}>{lastTrack?.name || 'Loading..'}</b>
+                            </a>
                             <div className={styles.byRow}>
                                 <img className={`${styles.gif} lazyload`} data-src="/cuteNuroSing.gif" alt="" />
                                 <b className={styles.by}>by</b>

@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { fetchLastFm } from "./fetchLastFm";
 
 export default function useUserInfo(isDesktop){
     const [userInfo, setUserInfo] = useState(null);
@@ -10,12 +9,13 @@ export default function useUserInfo(isDesktop){
         if (!isDesktop) return;
         async function getInfo(){
             try{
-                const api = `https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=${username}&api_key=${api_key}&format=json`;
-                const dat = await fetchLastFm(api);
-                const playHours = (dat.user.playcount * 4) / 60;
+                const api = `https://api.listenbrainz.org/1`;
+                const userName = encodeURIComponent("cwxesx");
+                const countRes = await (await fetch(`${api}/user/${userName}/listen-count`)).json()
+                const playHours = (countRes.payload.count * 4) / 60;
+                console.log(countRes);
                 setUserInfo({
-                    trackCount: dat.user.track_count,
-                    artistCount: dat.user.artist_count,
+                    trackCount: countRes.payload.count,
                     playTime: playHours.toFixed(0),
                 })
             }catch (error){

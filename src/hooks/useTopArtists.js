@@ -1,23 +1,21 @@
 import { useState, useEffect } from "react";
-import { fetchLastFm } from "./fetchLastFm";
 
 export default function useTopArtists(){
-    const apiKey = import.meta.env.VITE_LASTFM_API_KEY;
     const limit = 4;
     const username = 'cwxesx';
-    const lastfmUrl = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${username}&api_key=${apiKey}&format=json&limit=${limit}&period=overall`;
+    const url = `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(username)}/artists?range=month&count=${limit}`;
     const [topartists, setTopArtists] = useState(null);
 
     useEffect(() => {
         async function artists(){
             try{
-                const data = await fetchLastFm(lastfmUrl);
+                const data = await (await fetch(url)).json();
                 const artists = await Promise.all(
-                    data.topartists.artist.map(async (artist) => ({
-                    rank: artist['@attr']?.rank,
-                    name: artist.name,
-                    link: artist.url,
-                    image: (await (await fetch(`/api/getDeezerImage?artistName=${encodeURIComponent(artist.name)}`)).json()).image
+                    data.payload.artists.map(async (artist) => ({
+                    name: artist.artist_name,
+                    link: artist?.url,
+                    image: (await (await fetch(`/api/getDeezerImage?artistName=${encodeURIComponent(artist.artist_name)}`)).json()).image,
+                    link: (artist.artist_mbid && `https://listenbrainz.org/artist/${artist.artist_mbid}`) || `https://www.last.fm/music/${encodeURIComponent(artist.artist_name)}`
                 })));
 
                 setTopArtists(artists);

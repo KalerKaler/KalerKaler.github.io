@@ -1,24 +1,22 @@
 import { useState, useEffect } from "react";
-import { fetchLastFm } from "./fetchLastFm";
 
 export default function useTopSong(){
-    const api_key = import.meta.env.VITE_LASTFM_API_KEY;
     const username = 'cwxesx';
-    const api = `https://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&user=${username}&api_key=${api_key}&format=json&period=overall&limit=1`
+    const api = `https://api.listenbrainz.org/1/stats/user/${username}/recordings?range=month&count=1`
 
     const [topTrack, setTopTrack] = useState(null);
 
     useEffect(() => {
         async function getTopTrack(){
             try{
-                const dat = await fetchLastFm(api);
-                const itunesQuery = encodeURIComponent(`${dat.toptracks.track['0'].name}  ${dat.toptracks.track['0'].artist.name}`);
+                const dat = await (await fetch(api)).json();
+                const itunesQuery = encodeURIComponent(`${dat.payload.recordings['0'].track_name}  ${dat.payload.recordings['0'].artist_name}`);
                 const image = await fetch(`/api/getAlbumArt?query=${itunesQuery}`);
                 const itunesImage = await image.json();
                 setTopTrack({
-                    name: dat.toptracks.track['0'].name,
-                    image: itunesImage?.image || dat.toptracks.track['0'].image['3']['#text'],
-                    url: dat.toptracks.track['0'].url
+                    name: dat.payload.recordings['0'].track_name,
+                    image: itunesImage?.image || "fallbackAlbumCover.png",
+                    url: `https://www.last.fm/music/${encodeURIComponent(dat.payload.recordings[0].artist_name)}/_/${encodeURIComponent(dat.payload.recordings[0].track_name)}`
                 })
             }catch (error){
                 console.log(error);
